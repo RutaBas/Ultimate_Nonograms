@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1b212b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Nonograms">
+  <title>Nonograms</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Drafting sheet: fine graph grid over a heavier module grid, two faint
+       construction arcs, corner crop marks. Fixed behind every screen. -->
+  <div class="draftbg" aria-hidden="true"></div>
+  <div class="vign" aria-hidden="true"></div>
+  <i class="crop tl" aria-hidden="true"></i><i class="crop tr" aria-hidden="true"></i>
+  <i class="crop bl" aria-hidden="true"></i><i class="crop br" aria-hidden="true"></i>
+
+  <!-- ===================================================== HOME -->
+  <section id="screen-home" class="screen scroll">
+    <div class="pad">
+      <p class="eyebrow" id="home-eyebrow">Sheet 001</p>
+      <h1 class="title">Nonograms</h1>
+      <p class="tagline">draw what the numbers describe</p>
+
+      <button id="home-streak" class="streakbar" type="button">
+        <i class="flame"></i>
+        <span class="n" id="streak-n">0</span>
+        <span class="lab" id="streak-lab">day streak</span>
+        <span class="freezes" id="streak-freezes"></span>
+      </button>
+
+      <button id="btn-continue" class="btn">Play<span class="sub" id="continue-sub">—</span></button>
+      <button id="btn-daily" class="btn ghost">Today&rsquo;s puzzle<span class="sub" id="daily-sub">—</span></button>
+
+      <div class="tierrow" id="tier-list"></div>
+
+      <div class="homefoot">
+        <button id="btn-records" class="linkbtn">Records</button>
+        <button id="btn-freeplay" class="linkbtn">Free play</button>
+        <button id="btn-home-menu" class="linkbtn">Settings</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== LEVEL MAP -->
+  <section id="screen-map" class="screen scroll">
+    <header class="subbar">
+      <button class="bar-btn" data-back="home" aria-label="Back">&larr;</button>
+      <div class="subbar-title"><span id="map-name">Draft</span><small id="map-size">10&times;10</small></div>
+      <span class="bar-spacer"></span>
+    </header>
+    <div class="pad">
+      <p class="mapsub" id="map-sub">&mdash;</p>
+      <div class="grid5" id="map-grid"></div>
+      <div class="gate" id="map-gate" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===================================================== DAILY -->
+  <section id="screen-daily" class="screen scroll">
+    <header class="subbar">
+      <button class="bar-btn" data-back="home" aria-label="Back">&larr;</button>
+      <div class="subbar-title"><span>Daily</span></div>
+      <span class="bar-spacer"></span>
+    </header>
+    <div class="pad">
+      <p class="mapsub" id="daily-month">&mdash;</p>
+      <button id="btn-daily-play" class="btn">Play today<span class="sub" id="daily-play-sub">&mdash;</span></button>
+      <div class="streakbar static">
+        <i class="flame"></i>
+        <span class="n" id="daily-streak-n">0</span>
+        <span class="lab" id="daily-streak-lab">day streak</span>
+        <span class="freezes" id="daily-freezes"></span>
+      </div>
+      <div class="cal" id="cal-head"></div>
+      <div class="cal" id="cal-grid"></div>
+      <p class="gate solid">Miss a day and a <b>bale</b> is spent instead of your streak.
+        You earn one every 7 days, up to 3.</p>
+    </div>
+  </section>
+
+  <!-- ===================================================== RECORDS -->
+  <section id="screen-records" class="screen scroll">
+    <header class="subbar">
+      <button class="bar-btn" data-back="home" aria-label="Back">&larr;</button>
+      <div class="subbar-title"><span>Records</span></div>
+      <span class="bar-spacer"></span>
+    </header>
+    <div class="pad">
+      <div id="records-list"></div>
+      <p class="gate solid" id="records-daily">&mdash;</p>
+    </div>
+  </section>
+
+  <!-- ===================================================== GAME -->
+  <section id="screen-game" class="screen">
+    <header id="topbar">
+      <button id="btn-back-game" class="bar-btn" aria-label="Back">&larr;</button>
+      <div id="stats">
+        <span id="level-label">Free play</span>
+        <span id="timer">0:00</span>
+        <button id="code-chip" title="Tap to copy puzzle code">…</button>
+      </div>
+      <button id="btn-menu" class="bar-btn" aria-label="Menu">&#9881;</button>
+    </header>
+
+    <main id="board-area">
+      <div id="board">
+        <div id="corner"></div>
+        <div id="col-clues"></div>
+        <div id="row-clues"></div>
+        <div id="grid">
+          <div id="hl-row" class="hl"></div>
+          <div id="hl-col" class="hl"></div>
+        </div>
+      </div>
+    </main>
+
+    <footer id="controls">
+      <div id="mode-toggle" role="group" aria-label="Draw mode">
+        <button id="mode-fill" aria-pressed="true"><span class="swatch"></span>Fill</button>
+        <button id="mode-x" aria-pressed="false"><span class="xmark">&#10005;</span>Mark</button>
+      </div>
+      <button id="btn-undo" class="ctl-btn" aria-label="Undo">&#8630;</button>
+      <button id="btn-redo" class="ctl-btn" aria-label="Redo">&#8631;</button>
+      <button id="btn-hint" class="ctl-btn">Hint</button>
+      <button id="btn-check" class="ctl-btn">Check</button>
+    </footer>
+  </section>
+
+  <div id="toast" role="status"></div>
+
+  <!-- ===================================================== DIALOGS -->
+  <div id="dlg-new" class="overlay">
+    <div class="dialog">
+      <h2>Free play</h2>
+      <p class="dlg-note">A puzzle off the campaign. Nothing here counts toward stars,
+        records or your streak.</p>
+      <div id="size-picker">
+        <button data-size="5">5&times;5<small>Sketch</small></button>
+        <button data-size="10">10&times;10<small>Draft</small></button>
+        <button data-size="15">15&times;15<small>Detail</small></button>
+        <button data-size="20">20&times;20<small>Blueprint</small></button>
+      </div>
+      <label class="code-row">
+        <span>Or play a shared code</span>
+        <input id="code-input" type="text" inputmode="text" autocomplete="off"
+               autocapitalize="off" spellcheck="false" placeholder="e.g. 10-a1b2c3">
+      </label>
+      <div class="dialog-actions">
+        <button data-close class="dialog-btn">Cancel</button>
+        <button id="btn-start" class="dialog-btn primary">Start</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dlg-menu" class="overlay">
+    <div class="dialog">
+      <h2>Settings</h2>
+      <label class="setting-row">
+        <span>Show mistakes<small>Flags filled cells that can&rsquo;t be right</small></span>
+        <input id="chk-mistakes" type="checkbox">
+      </label>
+      <label class="setting-row">
+        <span>Sound<small>Warm wooden tones</small></span>
+        <input id="chk-sound" type="checkbox">
+      </label>
+      <label class="setting-row">
+        <span>Haptics<small>Vibration on tap and win</small></span>
+        <input id="chk-haptics" type="checkbox">
+      </label>
+      <div class="setting-row">
+        <span>Puzzle code<small id="menu-code">…</small></span>
+        <button id="btn-copy-code" class="mini-btn">Copy</button>
+      </div>
+      <button id="btn-reset" class="dialog-btn danger">Clear the board</button>
+      <div class="dialog-actions">
+        <button data-close class="dialog-btn primary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dlg-win" class="overlay">
+    <div class="winpane">
+      <div id="winboard" aria-hidden="true"></div>
+      <div class="pips lg" id="win-pips"><i></i><i></i><i></i></div>
+      <h2 class="winword" id="win-word">Solved</h2>
+      <p class="winsub" id="win-sub">&mdash;</p>
+
+      <div class="statrow">
+        <div class="stat"><div class="k">Time</div><div class="v" id="win-time">0:00</div></div>
+        <div class="stat"><div class="k" id="win-mid-k">Par</div><div class="v" id="win-mid-v">&mdash;</div></div>
+        <div class="stat"><div class="k" id="win-best-k">Best</div><div class="v" id="win-best">&mdash;</div></div>
+      </div>
+      <div class="rankbadge" id="win-rank" hidden>&mdash;</div>
+      <p class="winnote" id="win-note" hidden>&mdash;</p>
+
+      <div class="winbtns">
+        <button id="btn-win-next" class="btn">Next level<span class="sub" id="win-next-sub">&mdash;</span></button>
+        <button id="btn-win-close" class="btn ghost">Admire</button>
+        <button id="btn-win-home" class="btn ghost">Home</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/rng.js"></script>
+  <script src="js/solver.js"></script>
+  <script src="js/par.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/meta/rng.js"></script>
+  <script src="js/meta/store.js"></script>
+  <script src="js/meta/progress.js"></script>
+  <script src="js/meta/daily.js"></script>
+  <script src="js/meta/records.js"></script>
+  <script src="js/meta/rank.js"></script>
+  <script src="js/meta/index.js"></script>
+  <script src="js/meta-config.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/meta-ui.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

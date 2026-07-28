@@ -1,0 +1,23 @@
+.claude/settings.local.json
+
+# Design-process previews — they stay on disk, just out of the published repo.
+# design-brief.md IS committed: the written brief is useful documentation.
+design-moodboard.html
+design-screens.html
+design-sound.html
+accent-compare*.html
+*-review.html
+
+# js/levels.js and js/meta/ are generated but ARE committed on purpose — the
+# deployed site is served straight from the repo with no build step.
+
+node_modules/
+package-lock.json
+test/shot-*.png
+
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
